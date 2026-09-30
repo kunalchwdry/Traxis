@@ -9,7 +9,7 @@ role-governed, information-dense, and built for the full arc of an expedition:
 planning → personnel → cargo → transport → stations → assets → inventory → field →
 emergency → reporting.
 
-> Team **ARCHITECTS** — “We don't just build software — we architect solutions.”
+> Team **FORGE-X** — “We don't just build software — we architect solutions.”
 
 ---
 
