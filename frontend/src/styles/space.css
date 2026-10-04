@@ -1,0 +1,289 @@
+/* ======================================================================
+   TRAXIS · Space / satellite visual layer
+   - subtle grid + slow satellite transits behind the whole app
+   - animated satellite-orbit hero for the Dashboard
+   CSS-only (transform/opacity), reduced-motion safe, mobile-thinned.
+   ====================================================================== */
+
+.shell {
+  background:
+    radial-gradient(1100px 560px at 88% -12%, rgba(30, 211, 188, 0.07), transparent 60%),
+    radial-gradient(900px 560px at -6% 108%, rgba(53, 167, 232, 0.09), transparent 60%),
+    #050c18;
+}
+
+/* ---------------- ambient app layer (behind content, every page) ---------------- */
+.app-ambient {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.7) 55%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.7) 55%, transparent 100%);
+}
+.am-grid {
+  position: absolute;
+  inset: -10%;
+  background-image:
+    repeating-linear-gradient(0deg, rgba(120, 180, 240, 0.035) 0 1px, transparent 1px 108px),
+    repeating-linear-gradient(90deg, rgba(120, 180, 240, 0.035) 0 1px, transparent 1px 108px);
+}
+.am-beacon {
+  position: absolute;
+  top: -90px;
+  left: -40px;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(30, 211, 188, 0.18), transparent 70%);
+  animation: amSweep 64s linear infinite;
+  will-change: transform;
+}
+.am-sat { position: absolute; will-change: transform; opacity: 0.22; filter: drop-shadow(0 0 6px rgba(120, 230, 255, 0.5)); }
+.am-sat .sat-svg { display: block; }
+.am-sat--1 { top: 8%; animation: amCross 74s linear infinite; }
+.am-sat--2 { top: 20%; animation: amCross 118s linear -46s infinite; opacity: 0.12; transform: scale(0.8); }
+.am-sat--3 { top: -2%; animation: amCross 96s linear -70s infinite; opacity: 0.15; }
+
+@keyframes amCross {
+  0% { transform: translateX(-14vw) translateY(0); }
+  50% { transform: translateX(56vw) translateY(24px); }
+  100% { transform: translateX(116vw) translateY(-8px); }
+}
+@keyframes amSweep {
+  0% { transform: translateX(-4vw); opacity: 0; }
+  6% { opacity: 1; }
+  40% { opacity: 0.6; }
+  96% { opacity: 0; }
+  100% { transform: translateX(108vw); opacity: 0; }
+}
+
+/* ---------------- dashboard hero: satellite scene ---------------- */
+.dash-hero {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-lg);
+  margin-bottom: 18px;
+  background:
+    radial-gradient(1300px 620px at 78% -22%, rgba(30, 211, 188, 0.16), transparent 62%),
+    radial-gradient(900px 560px at -10% 120%, rgba(53, 120, 232, 0.2), transparent 60%),
+    linear-gradient(150deg, #0a1f38 0%, #0a1a30 45%, #071227 100%);
+  box-shadow: var(--shadow-2), inset 0 1px 0 rgba(170, 220, 255, 0.1);
+  min-height: 252px;
+}
+.dash-hero::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(120, 240, 220, 0.5), transparent);
+}
+.dh-layer { position: absolute; inset: 0; pointer-events: none; }
+.dh-layer svg { display: block; }
+
+/* faint drifting star field */
+.dh-stars { opacity: 0.7; }
+.dh-stars circle { animation: twinkle 4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.dh-stars circle:nth-child(3n) { animation-duration: 6s; animation-delay: -2s; }
+.dh-stars circle:nth-child(4n) { animation-duration: 3.2s; animation-delay: -1s; }
+
+/* earth curve on the horizon */
+.dh-horizon { position: absolute; left: -8%; right: -8%; bottom: -58%; height: 150%; border-radius: 50% 50% 0 0; opacity: 0.5; }
+.dh-horizon .crust {
+  fill: none;
+  stroke: rgba(110, 200, 245, 0.5);
+  stroke-width: 2;
+}
+.dh-horizon .crust-glow {
+  fill: rgba(38, 110, 180, 0.16);
+  stroke: none;
+}
+.dh-horizon .gridz {
+  fill: none;
+  stroke: rgba(130, 210, 255, 0.16);
+  stroke-width: 1;
+  stroke-dasharray: 3 7;
+}
+.dh-beams { opacity: 0.5; }
+.dh-beams line { stroke-dasharray: 4 10; animation: dashFlow 3.4s linear infinite; }
+
+/* rotating orbit rings with satellite dots */
+.dh-orbit {
+  position: absolute;
+  top: -56px;
+  right: 6%;
+  width: 300px;
+  height: 300px;
+  opacity: 0.85;
+  pointer-events: none;
+}
+.dh-orbit .ring {
+  position: absolute;
+  border-radius: 50%;
+  border: 1px dashed rgba(110, 200, 245, 0.4);
+}
+.dh-orbit .ring--a { inset: 8px; animation: spin 46s linear infinite; }
+.dh-orbit .ring--b { inset: 52px; border-style: dotted; opacity: 0.6; animation: spinRev 70s linear infinite; }
+.dh-orbit .ring--c { inset: 98px; border-color: rgba(30, 211, 188, 0.4); animation: spin 96s linear infinite; }
+.dh-orbit .ring .satdot {
+  position: absolute;
+  top: 50%;
+  left: -4px;
+  width: 9px;
+  height: 9px;
+  margin-top: -4px;
+  border-radius: 50%;
+  background: #cff9ef;
+  box-shadow: 0 0 12px 2px rgba(60, 235, 210, 0.9);
+}
+.dh-orbit .ring--b .satdot { background: #ffe1a1; box-shadow: 0 0 10px 2px rgba(255, 200, 110, 0.8); }
+.dh-orbit .ring--c .satdot { background: #9fd7ff; box-shadow: 0 0 10px 2px rgba(110, 190, 255, 0.85); }
+
+/* radar pulse hub */
+.dh-radar {
+  position: absolute;
+  top: 22px;
+  right: calc(6% + 108px);
+  width: 96px;
+  height: 96px;
+  opacity: 0.8;
+  pointer-events: none;
+}
+.dh-radar .core {
+  position: absolute;
+  inset: 40px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #7ff4e4, rgba(30, 211, 188, 0.2) 70%);
+  box-shadow: 0 0 18px 2px rgba(30, 211, 188, 0.5);
+}
+.dh-radar .pulse {
+  position: absolute;
+  inset: 0;
+  border: 1px solid rgba(30, 211, 188, 0.6);
+  border-radius: 50%;
+  animation: ping 3s ease-out infinite;
+}
+.dh-radar .pulse--2 { animation-delay: 1.5s; }
+
+/* crossing satellites in hero */
+.dh-satx { position: absolute; top: 14%; left: 0; will-change: transform; opacity: 0.5; pointer-events: none; filter: drop-shadow(0 0 8px rgba(120, 230, 255, 0.7)); }
+.dh-satx--2 { top: 62%; animation-duration: 60s; animation-delay: -32s; transform: scale(0.7); opacity: 0.3; }
+.dh-satx--1 { animation-duration: 74s; }
+.dh-satx svg { display: block; }
+.dh-satx { animation: amCross 74s linear infinite; }
+.dh-satx--2 { animation: amCross 60s linear -32s infinite; }
+
+/* content on top of the scene */
+.dh-body {
+  position: relative;
+  z-index: 2;
+  padding: 24px 26px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 252px;
+}
+.dh-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  align-self: flex-start;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #7ff0e2;
+  border: 1px solid rgba(30, 211, 188, 0.35);
+  background: rgba(30, 211, 188, 0.08);
+  border-radius: 999px;
+  padding: 5px 12px;
+}
+.dh-eyebrow .ldot { width: 6px; height: 6px; border-radius: 50%; background: #3fdc95; box-shadow: 0 0 8px #3fdc95; animation: blink 2.2s ease-in-out infinite; }
+.dh-title { font-size: clamp(22px, 2.4vw, 30px); font-weight: 750; letter-spacing: -0.02em; color: #f1f7fd; line-height: 1.15; }
+.dh-title .soft { color: #7d95b3; font-weight: 600; }
+.dh-sub { color: #a9bdd6; font-size: 13.5px; max-width: 720px; }
+.dh-chips { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+/* telemetry strip at hero bottom */
+.dh-tele {
+  position: relative;
+  z-index: 2;
+  margin-top: auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 1px;
+  background: rgba(148, 196, 245, 0.08);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.dh-tele .tile {
+  background: rgba(5, 13, 24, 0.55);
+  padding: 9px 12px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.dh-tele .tile .k { font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-3); font-weight: 700; }
+.dh-tele .tile .v { font-family: var(--mono); font-size: 17px; font-weight: 750; color: #eaf6ff; line-height: 1.1; }
+.dh-tele .tile .v.ok { color: var(--ok); }
+.dh-tele .tile .v.warn { color: var(--warn); }
+.dh-tele .tile .v.danger { color: var(--danger); }
+.dh-tele .ic { width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; flex: 0 0 28px; background: var(--surface-2); color: var(--brand); }
+
+/* satellite sprite */
+.sat-svg { filter: drop-shadow(0 0 5px rgba(120, 230, 255, 0.45)); }
+
+/* ---------------- keyframes ---------------- */
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes spinRev { to { transform: rotate(-360deg); } }
+@keyframes twinkle { 0%, 100% { opacity: 0.2; } 50% { opacity: 1; } }
+@keyframes ping {
+  0% { transform: scale(0.55); opacity: 0.9; }
+  70% { transform: scale(1.15); opacity: 0; }
+  100% { transform: scale(1.15); opacity: 0; }
+}
+@keyframes dashFlow { to { stroke-dashoffset: -56; } }
+@keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+
+/* ---------------- responsiveness ---------------- */
+@media (max-width: 1080px) {
+  .dh-orbit, .dh-radar { opacity: 0.5; }
+  .am-sat--2, .am-sat--3 { display: none; }
+}
+@media (max-width: 760px) {
+  .am-sat--1 { opacity: 0.12; }
+  .dh-orbit, .dh-radar, .dh-satx { display: none; }
+  .dh-body { padding: 18px 16px 16px; min-height: 0; }
+  .dh-tele { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); }
+}
+
+/* ---------------- reduced motion ---------------- */
+@media (prefers-reduced-motion: reduce) {
+  .am-sat, .am-beacon, .dh-satx { animation: none !important; opacity: 0.08; }
+  .dh-stars circle, .dh-orbit .ring, .dh-radar .pulse, .dh-eyebrow .ldot, .dh-beams line { animation: none !important; }
+}
+
+/* slim dark scrollbars */
+* { scrollbar-width: thin; scrollbar-color: rgba(120, 170, 220, 0.35) transparent; }
+*::-webkit-scrollbar { width: 9px; height: 9px; }
+*::-webkit-scrollbar-thumb { background: rgba(120, 170, 220, 0.28); border-radius: 8px; border: 2px solid #050c18; }
+*::-webkit-scrollbar-track { background: transparent; }
+
+/* ---------------- compact topbar for small screens ---------------- */
+@media (max-width: 780px) {
+  .topbar .tb-orgslug, .topbar .tb-username { display: none; }
+  .topbar > .pill { display: none !important; }
+  .topbar { gap: 8px; }
+}
+@media (max-width: 560px) {
+  .topbar .chip { max-width: 96px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .topbar .tb-orgname { display: none; }
+}
+
+/* cosmetic scene overflow on small screens should never create a page scrollbar */
+@media (max-width: 780px) {
+  html, body { overflow-x: hidden; }
+}
