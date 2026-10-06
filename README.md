@@ -41,7 +41,7 @@ emergency → reporting.
 
 | Layer | Status |
 |---|---|
-| Schema & migrations (001 → 005) | ✅ **Applied & verified on live Supabase** — 27 tables (22 `core` + 5 `rbac`), RLS 27/27, 76 policies, 57 permissions / 8 roles / 226 role-permission grants, 16 `security.*` helpers, `auth.users → core.profiles` trigger |
+| Schema & migrations (0001 → 0005) | ✅ **Applied & verified on live Supabase** — 27 tables (22 `core` + 5 `rbac`), RLS 27/27, 76 policies, 57 permissions / 8 roles / 226 role-permission grants, 16 `security.*` helpers, `auth.users → core.profiles` trigger |
 | FastAPI service layer | ✅ **Built** — bearer-JWT verification, org/membership resolution, RBAC gates, generic CRUD + flow endpoints, audit trail |
 | Backend integration tests | ✅ **19/19 e2e pass** against the live database (`backend/tests/flow_e2e.py`) |
 | Frontend | 🟡 Demo store mode — real wiring needs `VITE_API_URL` + `VITE_SUPABASE_ANON_KEY` |
