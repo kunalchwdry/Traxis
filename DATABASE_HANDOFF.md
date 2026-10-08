@@ -30,7 +30,7 @@ database/
 ```
 
 Rule: **JSON is canonical. SQL, seed and `frontend/src/lib/gen/*` are derived.** If you change the
-schema, edit the JSON, re-run the generator, and re-verify. Never let SQL drift from the JSON.
+schema, edit the JSON, re-run the generator, and re-verify. Never let SQL drift from the JSON .
 
 ---
 
